@@ -1,0 +1,32 @@
+cat << 'EOF' > appspec.yml
+version: 0.0
+os: linux
+files:
+  - source: /
+    destination: /home/ec2-user/app
+hooks:
+  AfterInstall:
+    - location: scripts/fix_permissions.sh
+      timeout: 60
+      runas: root
+  ApplicationStart:
+    - location: scripts/start_server.sh
+      timeout: 300
+      runas: ec2-user
+EOF
+
+cat << 'EOF' > scripts/fix_permissions.sh
+#!/bin/bash
+chown -R ec2-user:ec2-user /home/ec2-user/app
+chmod +x /home/ec2-user/app/scripts/*.sh
+EOF
+
+cat << 'EOF' > scripts/start_server.sh
+#!/bin/bash
+cd /home/ec2-user/app
+pip3 install flask --quiet
+pkill -f "python3 app.py" || true
+sleep 1
+setsid nohup python3 app.py > /home/ec2-user/app/app.log 2>&1 < /dev/null &
+sleep 2
+EOF
