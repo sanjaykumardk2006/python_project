@@ -5,7 +5,7 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return """
-    <h1>Student Feedback Management System</h1>
+    <h1>Student_Feedback_Management_System</h1>
     <h2>Welcome to AWS CI/CD Project!</h2>
     <p>Application deployed successfully.</p>
     <p>Version: 1.0</p>
